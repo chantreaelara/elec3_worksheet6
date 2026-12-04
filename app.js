@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require("express");
 const mongoose = require('mongoose');
 const helmet = require('helmet');
+const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const app = express();
 const path = require('path');
@@ -19,6 +20,7 @@ const authMiddleware = require('./middleware/authMiddleware');
 const errorHandler = require('./middleware/errorHandler');
 
 app.use(helmet());
+app.use(compression());
 app.set('view engine', 'ejs');
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -95,6 +97,14 @@ app.get('/test-db', (req, res) => {
     const connected = mongoose.connection.readyState === 1;
     res.status(connected ? 200 : 503).json({
         database: mongoose.connection.name || null, connected
+    });
+});
+
+// Public health-check endpoint (before the protected routes)
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'OK',
+        message: 'Student Management API is running.'
     });
 });
 

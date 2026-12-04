@@ -7,6 +7,7 @@ const {
 } = require('../controllers/studentController');
 
 const validateStudent = require('../middleware/validateStudent');
+const { cacheStudents, clearStudentCache } = require('../middleware/studentCache');
 
 router.param('id', (req, res, next, id) => {
     if (!/^[a-fA-F0-9]{24}$/.test(id)) {
@@ -15,11 +16,11 @@ router.param('id', (req, res, next, id) => {
     next();
 });
 
-router.get('/', getStudents);
-router.post('/', validateStudent, createStudent);
+router.get('/', cacheStudents, getStudents);
+router.post('/', validateStudent, clearStudentCache, createStudent);
 const adminMiddleware = require('../middleware/adminMiddleware');
 router.get('/:id', getStudentById);
-router.put('/:id', validateStudent, updateStudent);
-router.delete('/:id', adminMiddleware, deleteStudent);
+router.put('/:id', validateStudent, clearStudentCache, updateStudent);
+router.delete('/:id', adminMiddleware, clearStudentCache, deleteStudent);
 
 module.exports = router;
